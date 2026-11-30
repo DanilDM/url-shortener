@@ -1,4 +1,4 @@
-use axum::{Extension, Json, extract::State, http::StatusCode, response::Response};
+use axum::{Extension, Json, extract::{Query, State}, http::StatusCode, response::Response};
 use crate::util::{self, Order, dto::Paginated};
 
 use super::super::dto;
@@ -6,7 +6,7 @@ use super::super::dto;
 pub async fn it(
     State(state): State<crate::state::App>,
     Extension(user): Extension<crate::auth::dto::UserResponse>,
-    Json(req): Json<dto::AllRequest>,
+    Query(req): Query<dto::AllRequest>,
 ) -> Result<(StatusCode, Json<dto::AllResponse>), Response> {
     let page = req.query.page();
     let per_page = req.query.per_page();
