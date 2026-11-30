@@ -1,0 +1,90 @@
+.meta {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  margin-bottom: var(--space-4);
+}
+
+.state {
+  color: var(--color-text-muted);
+  padding: var(--space-5) 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.item {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.urls {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.original {
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.shortRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.shortUrl {
+  font-family: ui-monospace, Consolas, monospace;
+  word-break: break-all;
+  font-weight: 600;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.statusActive {
+  background: rgba(22, 163, 74, 0.12);
+  color: var(--color-success);
+}
+
+.statusExpired {
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--color-danger);
+}
+
+.details {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 768px) {
+  .details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+}
