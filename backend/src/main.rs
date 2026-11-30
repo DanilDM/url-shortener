@@ -6,10 +6,12 @@ mod cron;
 
 mod auth;
 mod urls;
+mod redirect;
 
 use std::{env::var, net::SocketAddr};
 
 const OPENAPI_PATH: &str = "/api/v1/openapi.json";
+const CODE_LEN: usize = 8;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
