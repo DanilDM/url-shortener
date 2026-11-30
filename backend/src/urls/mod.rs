@@ -3,6 +3,7 @@ mod dto;
 mod handler {
     pub mod new;
     pub mod all;
+    pub mod delete;
 }
 
 use axum_auto_openapi::{Router, routing::{get, post}};
@@ -25,6 +26,14 @@ pub fn routes(state: crate::state::App) -> Router<crate::state::App> {
             openapi_auth_codes!(
                 get(handler::all::it)
                 .response::<dto::AllResponse>(200)
+            )
+        )
+        .route(
+            "/delete/{id}",
+            openapi_auth_codes!(
+                get(handler::delete::it)
+                .response::<()>(204)
+                .response::<()>(404)
             )
         )
         .route_layer(
