@@ -16,7 +16,11 @@ function toIsoExpiresAt(value?: string) {
   return date.toISOString()
 }
 
-export function CreateLinkForm() {
+type CreateLinkFormProps = {
+  onCreated?: (link: CreateLinkResponse) => void
+}
+
+export function CreateLinkForm({ onCreated }: CreateLinkFormProps) {
   const [created, setCreated] = useState<CreateLinkResponse | null>(null)
   const {
     register,
@@ -42,11 +46,13 @@ export function CreateLinkForm() {
       const { data } = await createLink(payload)
       setCreated(data)
       reset({ url: '', expiresAt: '' })
+      onCreated?.(data)
       toast.success('Short link created')
     } catch (error) {
       toast.error(getErrorMessage(error, 'Could not create short link'))
     }
   })
+
 
   const handleCopy = async () => {
     if (!created) return
