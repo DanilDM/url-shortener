@@ -25,6 +25,7 @@ pub struct Link {
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct AllRequest {
     pub active: Option<bool>, // filters for either active, inactive, or both
+    #[serde(flatten)]
     pub query: util::dto::PageQuery,
 }
 
