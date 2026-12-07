@@ -32,6 +32,33 @@
   color: var(--color-text-muted);
 }
 
+.shortRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.shortUrl {
+  font-family: ui-monospace, Consolas, monospace;
+  word-break: break-all;
+  font-weight: 600;
+}
+
+.copy {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.copy:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
 .placeholder {
   color: var(--color-text-muted);
 }
