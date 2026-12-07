@@ -5,7 +5,6 @@ use crate::util::error;
 use super::super::dto;
 
 const MAX_ATTEMPTS: usize = 5;
-const CODE_LEN: usize = 8;
 
 pub async fn it(
     State(state): State<crate::state::App>,
@@ -34,7 +33,7 @@ pub async fn it(
             format!("{}:{}#{}", user.id, long_url, attempt)
         };
         let code; 
-        match super::super::generate::short_code(&input, CODE_LEN) {
+        match super::super::generate::short_code(&input, crate::CODE_LEN) {
             Ok(res) => code = res,
             Err(e) => return Err(error(
                 StatusCode::INTERNAL_SERVER_ERROR,
