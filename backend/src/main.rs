@@ -8,7 +8,7 @@ mod auth;
 mod urls;
 mod redirect;
 
-use std::{env::var, net::SocketAddr};
+use std::{collections::HashMap, env::var, net::SocketAddr, sync::{Arc, Mutex}};
 
 const OPENAPI_PATH: &str = "/api/v1/openapi.json";
 const CODE_LEN: usize = 8;
@@ -22,11 +22,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     sqlx::migrate!("./migrations").run(&pool).await?;
 
-    cron::run_all(pool.clone());
+    let jwt_secret = Arc::from(var("JWT_SECRET")?);
 
-    let jwt_secret = std::sync::Arc::from(var("JWT_SECRET")?);
+    let links_cache = Arc::new(Mutex::new(HashMap::new()));
 
-    let state = state::App { db: pool, jwt_secret };
+    let state = state::App { db: pool, jwt_secret, links_cache };
+
+    cron::run_all(state.clone());
 
     let (app, _) = axum_auto_openapi::Router::new()
         .nest("/api/v1", route::all(state.clone()))
