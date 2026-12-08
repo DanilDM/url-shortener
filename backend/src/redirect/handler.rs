@@ -14,6 +14,21 @@ pub async fn it(
         return Err(error(StatusCode::BAD_REQUEST, format!("Invalid link format, must be {0} alphanumeric symbols.", crate::CODE_LEN)));
     }
 
+    // cache
+    if let Ok(mut map) = state.links_cache.try_lock() {
+        if let Some(link) = map.get_mut(&code) {
+            let now = chrono::Utc::now();
+            if link.expires_at.map_or(true, |e| e > now) {
+                link.unrecorded_clicks += 1;
+                link.last_used = now;
+                let target = link.target.clone();
+                drop(map);
+                return Ok(redirect(&target));
+            }
+            map.remove(&code); // expired - fallthrough
+        }
+    }
+
     let hit = sqlx::query!(
         r#"
         UPDATE short_links
@@ -21,7 +36,7 @@ pub async fn it(
             last_clicked_at = now()
         WHERE code = $1
             AND (expires_at IS NULL OR expires_at > now())
-        RETURNING original_url
+        RETURNING id, original_url, expires_at
         "#,
         code
     )
@@ -33,11 +48,17 @@ pub async fn it(
     ))?;
 
     if let Some(row) = hit {
-        return Ok((
-            [(header::CACHE_CONTROL, "no-store")],
-            Redirect::temporary(&row.original_url),
-        )
-            .into_response());
+        // add to the cache
+        if let Ok(mut map) = state.links_cache.try_lock() {
+            map.entry(code).or_insert_with(|| crate::urls::state::CachedLink {
+                id: row.id,
+                target: row.original_url.clone(),
+                expires_at: row.expires_at,
+                last_used: chrono::Utc::now(),
+                unrecorded_clicks: 0,
+            });
+        }
+        return Ok(redirect(&row.original_url));
     }
 
     let exists = sqlx::query_scalar!(
@@ -56,4 +77,8 @@ pub async fn it(
     } else {
         Err(error(StatusCode::NOT_FOUND, "Link not found".to_string()))
     }
+}
+
+fn redirect(target: &str) -> Response {
+    ([(header::CACHE_CONTROL, "no-store")], Redirect::temporary(target)).into_response()
 }

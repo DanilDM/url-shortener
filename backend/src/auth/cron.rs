@@ -1,16 +1,18 @@
-pub fn revoked_token_cleanup(db: sqlx::PgPool) {
-    tokio::spawn(async move {
-        let mut interval = tokio::time::interval(std::time::Duration::from_secs(1800));
-        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+use crate::cron::Job;
 
-        loop {
-            interval.tick().await;
-            if let Err(e) = sqlx::query!("DELETE FROM revoked_tokens WHERE expires_at < now()")
-                .execute(&db)
-                .await
-            {
-                eprintln!("revoked_tokens cleanup failed: {e}");
-            }
+pub struct RevokedTokenCleanup;
+
+impl Job for RevokedTokenCleanup {
+    fn duration() -> std::time::Duration {
+        std::time::Duration::from_secs(1800)
+    }
+
+    async fn run(state: crate::state::App) {
+        if let Err(e) = sqlx::query!("DELETE FROM revoked_tokens WHERE expires_at < now()")
+            .execute(&state.db)
+            .await
+        {
+            eprintln!("revoked_tokens cleanup failed: {e}");
         }
-    });
-}
+    }
+} 

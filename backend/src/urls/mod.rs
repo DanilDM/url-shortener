@@ -1,9 +1,12 @@
 mod generate;
 mod dto;
+pub mod state;
+pub mod cron;
 mod handler {
     pub mod new;
     pub mod all;
     pub mod delete;
+    pub mod stats;
 }
 
 use axum_auto_openapi::{Router, routing::{get, post}};
@@ -33,6 +36,14 @@ pub fn routes(state: crate::state::App) -> Router<crate::state::App> {
             openapi_auth_codes!(
                 get(handler::delete::it)
                 .response::<()>(204)
+                .response::<()>(404)
+            )
+        )
+        .route(
+            "/stats/{id}",
+            openapi_auth_codes!(
+                get(handler::stats::it)
+                .response::<i64>(200)
                 .response::<()>(404)
             )
         )
