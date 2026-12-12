@@ -3,7 +3,9 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct PageQuery {
+    #[serde(default, deserialize_with = "from_str_opt")]
     pub page: Option<u64>,
+    #[serde(default, deserialize_with = "from_str_opt")]
     pub per_page: Option<u64>,
     pub order: crate::util::Order,
 }
@@ -52,4 +54,15 @@ impl<T> Paginated<T> {
             total_pages,
         }
     }
+}
+
+pub fn from_str_opt<'de, D, T>(d: D) -> Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: std::str::FromStr,
+    T::Err: std::fmt::Display,
+{
+    Option::<String>::deserialize(d)?
+        .map(|s| s.parse().map_err(serde::de::Error::custom))
+        .transpose()
 }

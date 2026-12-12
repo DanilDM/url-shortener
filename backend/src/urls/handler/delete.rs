@@ -22,6 +22,7 @@ pub async fn it(
     if result.rows_affected() == 0 {
         Err(error(StatusCode::NOT_FOUND, "Link not found".to_string()))
     } else {
+        state.links_cache.lock().unwrap().retain(|_, l| l.id != id);
         Ok(StatusCode::NO_CONTENT)
     }
 }
