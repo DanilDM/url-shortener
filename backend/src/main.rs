@@ -1,17 +1,5 @@
-mod db;
-mod state;
-mod route;
-mod util;
-mod cron;
-
-mod auth;
-mod urls;
-mod redirect;
-
 use std::{collections::HashMap, env::var, net::SocketAddr, sync::{Arc, Mutex}};
-
-const OPENAPI_PATH: &str = "/api/v1/openapi.json";
-const CODE_LEN: usize = 8;
+use url_shortener::*;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
