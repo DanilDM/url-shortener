@@ -17,7 +17,7 @@ export default function App() {
           <Route path="/auth/:type" element={<AuthPage />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/dashboard/:shortCode" element={<LinkStatsPage />} />
+            <Route path="/dashboard/:id" element={<LinkStatsPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
