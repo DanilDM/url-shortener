@@ -34,19 +34,15 @@ export type CreateLinkResponse = Link
 
 export type SortOrder = 'Ascending' | 'Descending'
 
-export type LinksListRequest = {
+export type LinksListQuery = {
+  page: number
+  per_page: number
+  order: SortOrder
   /**
-   * Backend semantics (from PR #54):
-   * - null/undefined → all links
-   * - false → active (not expired)
-   * - true → expired only
+   * Omit for every link.
+   * true = not expired. false = expired.
    */
-  active: boolean | null
-  query: {
-    page?: number
-    per_page?: number
-    order: SortOrder
-  }
+  active?: boolean
 }
 
 export type PaginatedLinks = {
