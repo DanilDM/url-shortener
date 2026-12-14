@@ -13,6 +13,12 @@
 - Backend: Rust: Axum + Tokio + SQLx
 - Database: PostgreSQL
 
+# Frontend
+
+...
+
+# Backend
+
 ## Launching backend
 
 ```
@@ -22,3 +28,19 @@ cargo run
 ```
 
 Документацію у форматі OpenAPI можна знайти за `/api/v1/openapi_docs`. (А також Swagger UI за `/api/v1/swagger`)
+
+## Testing
+
+E2E тести:
+
+```
+cargo run
+cargo test --target-dir target\e2e
+```
+
+Перевірка покриття тестами: 
+
+```
+cargo run
+cargo llvm-cov
+```

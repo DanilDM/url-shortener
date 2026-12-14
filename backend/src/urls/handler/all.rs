@@ -20,14 +20,8 @@ pub async fn it(
         r#"
             SELECT id, code, original_url, created_at, expires_at, click_count, last_clicked_at
             FROM short_links
-            WHERE user_id = $5 AND (
-                $1::BOOLEAN IS NULL
-                OR CASE
-                    WHEN $1::BOOLEAN = TRUE
-                        THEN expires_at IS NOT NULL AND expires_at <= NOW()
-                    ELSE
-                        expires_at IS NULL OR expires_at > NOW()
-                END )
+            WHERE user_id = $5 AND ($1::BOOLEAN IS NULL
+                OR $1::BOOLEAN = (expires_at IS NULL OR expires_at > NOW()))
             ORDER BY
                 CASE WHEN $2::BOOLEAN THEN created_at END DESC,
                 CASE WHEN NOT $2::BOOLEAN THEN created_at END ASC,
@@ -46,14 +40,8 @@ pub async fn it(
         r#"
             SELECT COUNT(*) AS "count!"
             FROM short_links
-            WHERE user_id = $2 AND (
-                $1::BOOLEAN IS NULL
-                OR CASE
-                    WHEN $1::BOOLEAN = TRUE
-                        THEN expires_at IS NOT NULL AND expires_at <= NOW()
-                    ELSE
-                        expires_at IS NULL OR expires_at > NOW()
-                END )
+            WHERE user_id = $2 AND ($1::BOOLEAN IS NULL
+                OR $1::BOOLEAN = (expires_at IS NULL OR expires_at > NOW()))
         "#,
         req.active,
         user.id,
@@ -61,7 +49,14 @@ pub async fn it(
     .fetch_one(&state.db);
 
     match tokio::try_join!(items, total) {
-        Ok((items, total)) => 
+        Ok((mut items, total)) => {
+            let cache = state.links_cache.lock().unwrap();
+            for link in &mut items {
+                if let Some(c) = cache.values().find(|c| c.id == link.id && c.unrecorded_clicks > 0) {
+                    link.click_count += c.unrecorded_clicks as i64;
+                    link.last_clicked_at = Some(c.last_used);
+                }
+            }
             Ok((
                 StatusCode::OK,
                 Json(Paginated::new(
@@ -70,7 +65,8 @@ pub async fn it(
                     per_page,
                     total as u64,
                 )),
-            )),
+            ))
+        },
         Err(e) => Err( util::internal_errors_that_should_not_happen(e) ),
     }
 }

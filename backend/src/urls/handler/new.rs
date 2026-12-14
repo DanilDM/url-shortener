@@ -4,7 +4,7 @@ use chrono::Utc;
 use crate::util::error;
 use super::super::dto;
 
-const MAX_ATTEMPTS: usize = 5;
+const MAX_ATTEMPTS: usize = 20;
 
 pub async fn it(
     State(state): State<crate::state::App>,
@@ -30,7 +30,7 @@ pub async fn it(
         let input = if attempt == 0 {
             format!("{}:{}", user.id, long_url)
         } else {
-            format!("{}:{}#{}", user.id, long_url, attempt)
+            format!("{}:{}:{}", user.id, long_url, uuid::Uuid::new_v4())
         };
         let code; 
         match super::super::generate::short_code(&input, crate::CODE_LEN) {

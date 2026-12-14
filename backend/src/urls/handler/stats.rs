@@ -20,7 +20,14 @@ pub async fn it(
     ))?;
 
     match count {
-        Some(x) => Ok(Json(x)),
+        Some(x) => {
+            let pending: i64 = state.links_cache.lock().unwrap()
+                .values()
+                .filter(|l| l.id == id)
+                .map(|l| l.unrecorded_clicks as i64)
+                .sum();
+            Ok(Json(x + pending))
+        }
         None => Err(error(
             StatusCode::NOT_FOUND,
             "Link not found".to_string(),
