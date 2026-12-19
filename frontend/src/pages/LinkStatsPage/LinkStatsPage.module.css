@@ -59,6 +59,34 @@
   color: var(--color-primary);
 }
 
-.placeholder {
+.details {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
   color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.original {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clicks {
+  display: grid;
+  gap: var(--space-1);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.clicksLabel {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.error {
+  color: var(--color-danger);
 }

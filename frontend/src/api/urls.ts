@@ -2,7 +2,7 @@ import { api } from './client'
 import type {
   CreateLinkRequest,
   CreateLinkResponse,
-  LinksListRequest,
+  LinksListQuery,
   PaginatedLinks,
 } from './types'
 
@@ -10,13 +10,16 @@ export function createLink(payload: CreateLinkRequest) {
   return api.post<CreateLinkResponse>('/urls/new', payload)
 }
 
-/**
- * Backend exposes GET /urls/all with a JSON body (AllRequest).
- */
-export function getLinks(payload: LinksListRequest) {
-  return api.request<PaginatedLinks>({
-    method: 'GET',
-    url: '/urls/all',
-    data: payload,
-  })
+/** GET /urls/all?page=&per_page=&order=&active= — omit active for all links. */
+export function getLinks(params: LinksListQuery) {
+  return api.get<PaginatedLinks>('/urls/all', { params })
+}
+
+export function deleteLink(id: string) {
+  return api.get<void>(`/urls/delete/${id}`)
+}
+
+/** 200 body is a bare JSON number (click count). */
+export function getLinkStats(id: string) {
+  return api.get<number>(`/urls/stats/${id}`)
 }

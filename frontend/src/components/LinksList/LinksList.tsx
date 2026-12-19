@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
-import { getLinks } from '../../api/urls'
+import { deleteLink, getLinks } from '../../api/urls'
 import { getErrorMessage } from '../../api/client'
-import type { Link as ShortLink } from '../../api/types'
+import type { Link as ShortLink, LinksListQuery } from '../../api/types'
 import { buildShortUrl } from '../../lib/shortUrl'
 import { formatDate, isLinkActive } from '../../lib/linkStatus'
 import styles from './LinksList.module.css'
@@ -11,7 +12,18 @@ type LinksListProps = {
   refreshKey?: number
 }
 
-type LinkFilter = 'all' | 'active'
+type LinkFilter = 'all' | 'active' | 'expired'
+
+function listQuery(filter: LinkFilter): LinksListQuery {
+  const query: LinksListQuery = {
+    page: 1,
+    per_page: 10,
+    order: 'Descending',
+  }
+  if (filter === 'active') query.active = true
+  if (filter === 'expired') query.active = false
+  return query
+}
 
 export function LinksList({ refreshKey = 0 }: LinksListProps) {
   const [links, setLinks] = useState<ShortLink[]>([])
@@ -19,6 +31,7 @@ export function LinksList({ refreshKey = 0 }: LinksListProps) {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<LinkFilter>('all')
+  const [deletingId, setDeletingId] = useState<string | null>(null)
   const requestId = useRef(0)
 
   const loadLinks = useCallback(async () => {
@@ -27,16 +40,7 @@ export function LinksList({ refreshKey = 0 }: LinksListProps) {
     setError(null)
 
     try {
-      const { data } = await getLinks({
-        // This branch's GET /urls/all reads a JSON body.
-        // null = all links; false = not expired. true would be expired only.
-        active: filter === 'active' ? false : null,
-        query: {
-          page: 1,
-          per_page: 50,
-          order: 'Descending',
-        },
-      })
+      const { data } = await getLinks(listQuery(filter))
       if (id !== requestId.current) return
       setLinks(data.data)
       setTotal(data.total)
@@ -61,9 +65,30 @@ export function LinksList({ refreshKey = 0 }: LinksListProps) {
     }
   }
 
+  const handleDelete = async (linkId: string) => {
+    if (!window.confirm('Delete this short link?')) return
+    setDeletingId(linkId)
+    try {
+      await deleteLink(linkId)
+      toast.success('Link deleted')
+      await loadLinks()
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not delete link'))
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   useEffect(() => {
     void loadLinks()
   }, [loadLinks, refreshKey])
+
+  const emptyMessage =
+    filter === 'active'
+      ? 'No active links.'
+      : filter === 'expired'
+        ? 'No expired links.'
+        : 'No links yet. Create your first short URL above.'
 
   return (
     <div>
@@ -85,6 +110,14 @@ export function LinksList({ refreshKey = 0 }: LinksListProps) {
           >
             Active
           </button>
+          <button
+            type="button"
+            className={filter === 'expired' ? styles.filterSelected : styles.filter}
+            aria-pressed={filter === 'expired'}
+            onClick={() => setFilter('expired')}
+          >
+            Expired
+          </button>
         </div>
         <p className={styles.meta}>
           {total} link{total === 1 ? '' : 's'}
@@ -94,17 +127,14 @@ export function LinksList({ refreshKey = 0 }: LinksListProps) {
       {isLoading ? <p className={styles.state}>Loading links...</p> : null}
       {!isLoading && error ? <p className={styles.state}>{error}</p> : null}
       {!isLoading && !error && links.length === 0 ? (
-        <p className={styles.state}>
-          {filter === 'active'
-            ? 'No active links.'
-            : 'No links yet. Create your first short URL above.'}
-        </p>
+        <p className={styles.state}>{emptyMessage}</p>
       ) : null}
 
       {!isLoading && !error && links.length > 0 ? (
         <ul className={styles.list}>
           {links.map((link) => {
             const active = isLinkActive(link)
+            const isDeleting = deletingId === link.id
             return (
               <li key={link.id} className={styles.item}>
                 <div className={styles.urls}>
@@ -119,6 +149,21 @@ export function LinksList({ refreshKey = 0 }: LinksListProps) {
                       onClick={() => void copyShortUrl(link.code)}
                     >
                       Copy
+                    </button>
+                    <Link
+                      className={styles.stats}
+                      to={`/dashboard/${link.id}`}
+                      state={{ link }}
+                    >
+                      Stats
+                    </Link>
+                    <button
+                      type="button"
+                      className={styles.delete}
+                      disabled={isDeleting}
+                      onClick={() => void handleDelete(link.id)}
+                    >
+                      {isDeleting ? 'Deleting...' : 'Delete'}
                     </button>
                     <span
                       className={`${styles.status} ${
