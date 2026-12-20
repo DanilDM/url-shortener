@@ -20,7 +20,9 @@ impl PageQuery {
     }
 
     pub fn offset(&self) -> u64 {
-        (self.page() - 1) * self.per_page()
+        (self.page() - 1)
+            .saturating_mul(self.per_page())
+            .min(i64::MAX as u64)
     }
 }
 

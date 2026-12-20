@@ -9,7 +9,10 @@ mod handler {
     pub mod stats;
 }
 
-use axum_auto_openapi::{Router, routing::{get, post}};
+#[cfg(test)]
+mod test;
+
+use axum_auto_openapi::{Router, routing::{get, post, delete}};
 
 use crate::openapi_auth_codes;
 use crate::util::ErrorResponse;
@@ -34,7 +37,7 @@ pub fn routes(state: crate::state::App) -> Router<crate::state::App> {
         .route(
             "/delete/{id}",
             openapi_auth_codes!(
-                get(handler::delete::it)
+                delete(handler::delete::it)
                 .response::<()>(204)
                 .response::<()>(404)
             )

@@ -8,6 +8,9 @@ pub mod dto;
 pub mod middleware;
 pub mod cron;
 
+#[cfg(test)]
+mod test;
+
 use axum_auto_openapi::{
     Router, routing::{get, post},
 };

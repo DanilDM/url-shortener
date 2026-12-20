@@ -42,5 +42,5 @@ cargo test --target-dir target\e2e
 
 ```
 cargo run
-cargo llvm-cov
+cargo llvm-cov --lib
 ```
