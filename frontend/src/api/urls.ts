@@ -15,8 +15,9 @@ export function getLinks(params: LinksListQuery) {
   return api.get<PaginatedLinks>('/urls/all', { params })
 }
 
+/** DELETE /urls/delete/{id} — 204 on success. */
 export function deleteLink(id: string) {
-  return api.get<void>(`/urls/delete/${id}`)
+  return api.delete<void>(`/urls/delete/${id}`)
 }
 
 /** 200 body is a bare JSON number (click count). */
