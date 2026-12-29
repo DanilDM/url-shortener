@@ -15,7 +15,13 @@
 
 # Frontend
 
-...
+Copy `frontend/.env.example` to `frontend/.env`, then:
+
+```
+cd frontend
+npm install
+npm run dev
+```
 
 # Backend
 
