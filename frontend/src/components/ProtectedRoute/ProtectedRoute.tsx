@@ -6,7 +6,9 @@ export function ProtectedRoute() {
   const isBootstrapping = useAuthStore((state) => state.isBootstrapping)
 
   if (isBootstrapping) {
-    return <p style={{ padding: 24 }}>Loading...</p>
+    return (
+      <p style={{ padding: 32, color: 'var(--color-text-muted)' }}>Loading...</p>
+    )
   }
 
   if (!token) {

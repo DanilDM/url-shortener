@@ -1,34 +1,46 @@
 .form {
   display: grid;
-  gap: var(--space-4);
+  gap: 12px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.titleIcon {
+  color: var(--color-primary);
+}
+
+.titleRow h2 {
+  font-size: 1.125rem;
+}
+
+.label,
+.expiry {
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .row {
   display: grid;
-  gap: var(--space-3);
-}
-
-@media (min-width: 768px) {
-  .row {
-    grid-template-columns: 1fr auto;
-    align-items: start;
-  }
-}
-
-.label {
-  display: grid;
-  gap: var(--space-2);
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
+  gap: 12px;
 }
 
 .input {
   width: 100%;
-  padding: var(--space-3);
+  min-height: 48px;
+  padding: 0 14px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   background: var(--color-surface);
   color: var(--color-text);
+}
+
+.input::placeholder {
+  color: #b0b1b8;
 }
 
 .input[aria-invalid='true'] {
@@ -37,17 +49,21 @@
 
 .fieldError {
   color: var(--color-danger);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 
 .submit {
-  padding: var(--space-3) var(--space-5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   background: var(--color-primary);
   color: #fff;
   font-weight: 600;
-  cursor: pointer;
   white-space: nowrap;
 }
 
@@ -60,47 +76,21 @@
   cursor: not-allowed;
 }
 
-.result {
+.expiry {
   display: grid;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-}
-
-
-.resultTitle {
-  font-weight: 600;
-}
-
-.resultRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.shortUrl {
-  font-family: ui-monospace, Consolas, monospace;
-  word-break: break-all;
-}
-
-.meta {
+  gap: 8px;
   color: var(--color-text-muted);
-  font-size: 0.875rem;
+  font-weight: 500;
 }
 
-.copy {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  cursor: pointer;
+.helper {
+  color: var(--color-text-soft);
+  font-size: 0.8125rem;
 }
 
-.copy:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+@media (min-width: 768px) {
+  .row {
+    grid-template-columns: 1fr auto;
+    align-items: start;
+  }
 }

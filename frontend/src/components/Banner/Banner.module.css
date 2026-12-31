@@ -1,0 +1,26 @@
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.error {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+  border: 1px solid #efd0d0;
+}
+
+.success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  border: 1px solid #cfe6d6;
+}
+
+.icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}

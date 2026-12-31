@@ -1,40 +1,73 @@
 .header {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.inner {
+  width: min(100% - 40px, var(--container));
+  margin: 0 auto;
+  min-height: var(--header-h);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  gap: 16px;
 }
 
 .logo {
-  font-weight: 700;
-  color: var(--color-text);
-  text-decoration: none;
+  color: inherit;
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: 10px;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-lavender);
+  color: var(--color-primary);
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .username {
-  color: var(--color-text-muted);
+  color: var(--color-text);
   font-weight: 500;
+  font-size: 0.9375rem;
 }
 
 .logout {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
   color: var(--color-text);
-  border-radius: var(--radius-sm);
-  padding: var(--space-2) var(--space-3);
-  cursor: pointer;
+  font-weight: 500;
+  padding: 6px 0 6px 8px;
 }
 
-.logout:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+.error {
+  width: min(100% - 40px, var(--container));
+  margin: 0 auto 12px;
+  color: var(--color-danger);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 960px) {
+  .inner,
+  .error {
+    width: min(100% - 160px, var(--container));
+  }
+}
+
+@media (max-width: 520px) {
+  .username {
+    display: none;
+  }
 }
