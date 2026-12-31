@@ -15,7 +15,7 @@ export function BrandMark({ className, showText = true }: BrandMarkProps) {
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
       >
-        <rect width="32" height="32" rx="8" fill="#5B5FEF" />
+        <rect width="32" height="32" rx="8" fill="#5146D8" />
         <g
           fill="none"
           stroke="#fff"

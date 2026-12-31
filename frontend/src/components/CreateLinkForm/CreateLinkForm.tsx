@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { toast } from 'sonner'
 import { createLink } from '../../api/urls'
 import { getErrorMessage } from '../../api/client'
 import type { CreateLinkResponse } from '../../api/types'
-import { buildShortUrl } from '../../lib/shortUrl'
 import { createLinkSchema, type CreateLinkFormValues } from '../../lib/validation'
+import { Banner } from '../Banner/Banner'
+import { ArrowRightIcon, LinkIcon } from '../Icons/Icons'
 import styles from './CreateLinkForm.module.css'
 
 function toIsoExpiresAt(value?: string) {
@@ -21,7 +21,7 @@ type CreateLinkFormProps = {
 }
 
 export function CreateLinkForm({ onCreated }: CreateLinkFormProps) {
-  const [created, setCreated] = useState<CreateLinkResponse | null>(null)
+  const [formError, setFormError] = useState<string | null>(null)
   const {
     register,
     handleSubmit,
@@ -36,6 +36,7 @@ export function CreateLinkForm({ onCreated }: CreateLinkFormProps) {
   })
 
   const onSubmit = handleSubmit(async (values) => {
+    setFormError(null)
     try {
       const payload = {
         url: values.url.trim(),
@@ -44,78 +45,52 @@ export function CreateLinkForm({ onCreated }: CreateLinkFormProps) {
           : {}),
       }
       const { data } = await createLink(payload)
-      setCreated(data)
       reset({ url: '', expiresAt: '' })
       onCreated?.(data)
-      toast.success('Short link created')
     } catch (error) {
-      toast.error(getErrorMessage(error, 'Could not create short link'))
+      setFormError(getErrorMessage(error, "Couldn't shorten your link"))
     }
   })
 
-
-  const handleCopy = async () => {
-    if (!created) return
-    const shortUrl = buildShortUrl(created.code)
-    try {
-      await navigator.clipboard.writeText(shortUrl)
-      toast.success('Copied to clipboard')
-    } catch {
-      toast.error('Could not copy link')
-    }
-  }
-
   return (
-    <div>
-      <form className={styles.form} onSubmit={onSubmit} noValidate>
-        <div className={styles.row}>
-          <label className={styles.label}>
-            Original URL
-            <input
-              className={styles.input}
-              type="url"
-              placeholder="https://example.com/very/long/path"
-              aria-invalid={Boolean(errors.url)}
-              {...register('url')}
-            />
-            {errors.url ? (
-              <span className={styles.fieldError}>{errors.url.message}</span>
-            ) : null}
-          </label>
+    <form className={styles.form} onSubmit={onSubmit} noValidate>
+      <div className={styles.titleRow}>
+        <span className={styles.titleIcon}>
+          <LinkIcon size={18} />
+        </span>
+        <h2>Make a new short link</h2>
+      </div>
 
-          <button className={styles.submit} type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Shortening...' : 'Shorten'}
-          </button>
-        </div>
+      {formError ? <Banner tone="error">Couldn&apos;t shorten your link</Banner> : null}
 
-        <label className={styles.label}>
-          Expires at (optional)
-          <input className={styles.input} type="datetime-local" {...register('expiresAt')} />
-          {errors.expiresAt ? (
-            <span className={styles.fieldError}>{errors.expiresAt.message}</span>
-          ) : null}
-        </label>
-      </form>
+      <label className={styles.label} htmlFor="original-url">
+        Original URL
+      </label>
+      <div className={styles.row}>
+        <input
+          id="original-url"
+          className={styles.input}
+          type="url"
+          placeholder="https://example.com/your-long-link"
+          aria-invalid={Boolean(errors.url)}
+          {...register('url')}
+        />
+        <button className={styles.submit} type="submit" disabled={isSubmitting}>
+          <ArrowRightIcon size={16} />
+          {isSubmitting ? 'Shortening...' : 'Shorten'}
+        </button>
+      </div>
+      {errors.url ? <span className={styles.fieldError}>{errors.url.message}</span> : null}
 
-      {created ? (
-        <div className={styles.result}>
-          <p className={styles.resultTitle}>New short link</p>
-          <div className={styles.resultRow}>
-            <span className={styles.shortUrl}>{buildShortUrl(created.code)}</span>
-            <button className={styles.copy} type="button" onClick={() => void handleCopy()}>
-              Copy
-            </button>
-          </div>
-          <p className={styles.meta}>Original: {created.original_url}</p>
-          {created.expires_at ? (
-            <p className={styles.meta}>
-              Expires: {new Date(created.expires_at).toLocaleString()}
-            </p>
-          ) : (
-            <p className={styles.meta}>No expiration</p>
-          )}
-        </div>
-      ) : null}
-    </div>
+      <label className={styles.expiry}>
+        Expires at (optional)
+        <input className={styles.input} type="datetime-local" {...register('expiresAt')} />
+        {errors.expiresAt ? (
+          <span className={styles.fieldError}>{errors.expiresAt.message}</span>
+        ) : null}
+      </label>
+
+      <p className={styles.helper}>Paste the full URL. We&apos;ll take care of the short version.</p>
+    </form>
   )
 }

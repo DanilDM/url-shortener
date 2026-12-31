@@ -1,5 +1,4 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { Toaster } from 'sonner'
 import { AuthBootstrap } from './components/AuthBootstrap/AuthBootstrap'
 import { ProtectedRoute } from './components/ProtectedRoute/ProtectedRoute'
 import { AuthPage } from './pages/AuthPage/AuthPage'
@@ -11,7 +10,6 @@ export default function App() {
   return (
     <AuthBootstrap>
       <BrowserRouter>
-        <Toaster position="top-right" richColors closeButton />
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/auth/:type" element={<AuthPage />} />

@@ -27,7 +27,7 @@ a {
 }
 
 a:hover {
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 button,
@@ -40,4 +40,19 @@ h2,
 h3,
 p {
   margin: 0;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+input[aria-invalid='true']:focus,
+input[aria-invalid='true']:focus-visible {
+  outline: none;
+  border-color: var(--color-danger);
 }
